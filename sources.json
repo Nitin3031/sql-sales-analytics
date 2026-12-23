@@ -1,0 +1,50 @@
+{
+  "sales": {
+    "url": "https://raw.githubusercontent.com/DataWithBaraa/sql-data-analytics-project/ecac141a15fca6bcb03784c26579a5489eae733d/01_datasets/csv-files/gold.fact_sales.csv",
+    "sha256": "dcc0539c1591b7dc1968bee234a93c7be1a304eba1b7b7f8006dec55f2e30acb",
+    "columns": [
+      "order_number",
+      "product_key",
+      "customer_key",
+      "order_date",
+      "shipping_date",
+      "due_date",
+      "sales_amount",
+      "quantity",
+      "price"
+    ]
+  },
+  "customers": {
+    "url": "https://raw.githubusercontent.com/DataWithBaraa/sql-data-analytics-project/ecac141a15fca6bcb03784c26579a5489eae733d/01_datasets/csv-files/gold.dim_customers.csv",
+    "sha256": "3476e562b4b945e71189b152f6c13593cdf96974be1634dd5568f60fd562e3f8",
+    "columns": [
+      "customer_key",
+      "customer_id",
+      "customer_number",
+      "first_name",
+      "last_name",
+      "country",
+      "marital_status",
+      "gender",
+      "birthdate",
+      "create_date"
+    ]
+  },
+  "products": {
+    "url": "https://raw.githubusercontent.com/DataWithBaraa/sql-data-analytics-project/ecac141a15fca6bcb03784c26579a5489eae733d/01_datasets/csv-files/gold.dim_products.csv",
+    "sha256": "47141d535f323f863060fdb1c7084604c794615c4ffe7a577eca8763b188a978",
+    "columns": [
+      "product_key",
+      "product_id",
+      "product_number",
+      "product_name",
+      "category_id",
+      "category",
+      "subcategory",
+      "maintenance",
+      "cost",
+      "product_line",
+      "start_date"
+    ]
+  }
+}

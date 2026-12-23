@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 300" width="920" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">2013 share of orders and revenue by basket type</title>
+  <desc id="desc">Orders without bikes made up 54.4 percent of orders but only 3.6 percent of revenue.</desc>
+  <rect width="920" height="300" fill="#f4f7fa" rx="14"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#142d43">
+    <text x="32" y="43" font-size="25" font-weight="700">What was in the basket?</text>
+    <text x="885" y="42" text-anchor="end" font-size="17" fill="#52697b">2013  /  21,287 orders</text>
+    <rect x="34" y="70" width="14" height="14" rx="3" fill="#087f75"/>
+    <text x="56" y="83" font-size="17">Without a bike</text>
+    <rect x="222" y="70" width="14" height="14" rx="3" fill="#27496d"/>
+    <text x="244" y="83" font-size="17">With a bike</text>
+    <text x="34" y="137" font-size="19" font-weight="600">Orders</text>
+    <text x="210" y="137" text-anchor="end" font-weight="700" font-size="19" fill="#086f66">54.4%</text>
+    <rect x="227" y="110" width="315.54" height="40" fill="#087f75"/>
+    <rect x="544.54" y="110" width="262.46" height="40" fill="#27496d"/>
+    <text x="886" y="137" text-anchor="end" font-weight="700" font-size="19" fill="#27496d">45.6%</text>
+    <text x="34" y="202" font-size="19" font-weight="600">Revenue</text>
+    <text x="210" y="202" text-anchor="end" font-weight="700" font-size="19" fill="#086f66">3.6%</text>
+    <rect x="227" y="175" width="20.80" height="40" fill="#087f75"/>
+    <rect x="249.80" y="175" width="557.20" height="40" fill="#27496d"/>
+    <text x="886" y="202" text-anchor="end" font-weight="700" font-size="19" fill="#27496d">96.4%</text>
+    <path stroke="#cdd9e3" d="M34 242H886"/>
+    <text x="34" y="274" font-size="16" fill="#445b70">Each order counts once. Baskets with a bike and accessories are included in the bike group.</text>
+  </g>
+</svg>
