@@ -2,11 +2,11 @@
 
 **Would you move more sales to a marketplace?** In this simulation, Marketplace processed 835 more orders than Store but generated ₹2.58 million less contribution. A marketplace order left ₹230 after fees and product costs, compared with ₹686 in Store.
 
-![Contribution per order is 686 rupees in Store, 642 on the Web and 230 on Marketplace](docs/economics.png)
+![Contribution per order is 686 rupees in Store, 642 on the Web and 230 on Marketplace](02_docs/economics.png)
 
-Roastline is a fictional Indian coffee retailer. This project uses [39,185 sales lines](data/sales.csv) from the [incremental warehouse](https://github.com/Nitin3031/sql-data-warehouse) to study 20,595 orders across six cities in 2024 and 2025. Amounts are in Indian rupees. The simulation makes the assumptions reproducible and the results specific to this example.
+Roastline is a fictional Indian coffee retailer. This project uses [39,185 sales lines](01_datasets/csv-files/gold.fact_sales.csv) from the [incremental warehouse](https://github.com/Nitin3031/sql-data-warehouse) to study 20,595 orders across six cities in 2024 and 2025. Amounts are in Indian rupees. The simulation makes the assumptions reproducible and the results specific to this example.
 
-[Power BI project](powerbi/Roastline.pbip) · [SQL questions](sql/04_questions.sql) · [Eight report exports](reports) · [Metric definitions](docs/metrics.md)
+[Query roadmap](02_docs/Project%20Roadmap.png) · [Analysis notes](02_docs/Project_Notes_Sketches.pdf) · [SQL scripts](03_scripts) · [Optional Power BI project](02_docs/Roastline%20Power%20BI.zip)
 
 ## What explains the gap?
 
@@ -39,41 +39,42 @@ Of 6,343 customers with a paid purchase, **5,631 had a full 90 days of follow-up
 | Web | 2,130 | 1,363 | 64.0% |
 | Marketplace | 1,898 | 1,205 | 63.5% |
 
-The second purchase can occur on any channel. The [SQL](sql/02_loyalty.sql) groups lines into orders before using `LEAD()` to locate the next visit. Two different products in one basket count as one visit.
+The second purchase can occur on any channel. The [SQL](03_scripts/09_performance_analysis.sql) groups lines into orders before using `LEAD()` to locate the next visit. Two different products in one basket count as one visit.
 
-![2025 cohorts by first paid month, with unobservable months left blank](docs/retention.png)
+![2025 cohorts by first paid month, with unobservable months left blank](02_docs/retention.png)
 
 The chart measures activity in a specific calendar month. Across both years, 866 of 4,059 eligible buyers returned in month six, or **21.3%**. A buyer can miss month five and still be active in month six.
 
 ## Which buyers would be worth contacting?
 
-The [RFM report](reports/segments.csv) identifies **874 previously valuable buyers** who had not ordered for more than 90 days. They account for ₹7.19 million of historical sales. A sensible experiment would randomly hold out part of this group and compare 30-day contribution per assigned buyer after subtracting offer costs. Past spending alone does not establish how much a campaign could recover.
+The [RFM report](03_scripts/11_data_segmentation.sql) identifies **874 previously valuable buyers** who had not ordered for more than 90 days. They account for ₹7.19 million of historical sales. A sensible experiment would randomly hold out part of this group and compare 30-day contribution per assigned buyer after subtracting offer costs. Past spending alone does not establish how much a campaign could recover.
 
-## Reproduce the analysis
+## Reproduce the analysis in SQL Server
 
-From this repository's root, use Python 3.12 in a virtual environment.
+1. Extract the repository and open the [setup guide](00_setup/SETUP%20GUIDE%20-%20read%20me%20first.pdf). Use SQL Server 2019 or newer with an editor that recognizes `GO`. The warehouse project does not need to be installed.
+2. In [00_init_database.sql](03_scripts/00_init_database.sql), set `@root` to the server-side [csv-files folder](01_datasets/csv-files). The SQL login needs bulk import access. The optional Docker setup mounts this folder at `/input/csv-files`.
+3. Run script 00 once on a fresh instance or in an empty `RoastlineAnalytics` database. It reads the Gold customer, product and sales CSVs. Bronze and Silver exports are included for tracing individual values.
+4. Execute scripts 01–13 in order. Some scripts create views used by later files. The final checks compare totals with the sample dataset.
 
-```sh
-python -m pip install -r requirements.txt
-python analyze.py
-python test_reports.py -v
-python build_report.py
+| Scripts | Question |
+| --- | --- |
+| [01](03_scripts/01_database_exploration.sql) · [02](03_scripts/02_dimensions_exploration.sql) · [03](03_scripts/03_date_range_exploration.sql) · [04](03_scripts/04_measures_exploration.sql) | Which tables, dates, dimensions and measures are available? |
+| [05](03_scripts/05_magnitude_analysis.sql) · [06](03_scripts/06_ranking_analysis.sql) | How do channels and products compare? |
+| [07](03_scripts/07_change_over_time_analysis.sql) · [08](03_scripts/08_cumulative_analysis.sql) | How did sales change by month, year and running total? |
+| [09](03_scripts/09_performance_analysis.sql) · [10](03_scripts/10_part_to_whole_analysis.sql) · [11](03_scripts/11_data_segmentation.sql) | Which customers returned, what share did each category generate and how do RFM segments differ? |
+| [12](03_scripts/12_report_customers.sql) · [13](03_scripts/13_report_products.sql) | How can analysts reuse the customer and product results? |
+
+```sql
+SELECT COUNT(*) AS paying_buyers, SUM(eligible) AS eligible,
+       SUM(repeat_90) AS repeated, SUM(sales) AS sales
+FROM gold.report_customers;
+
+SELECT COUNT(*) AS products, SUM(contribution) AS contribution
+FROM gold.report_products;
 ```
 
-The default path uses the included CSV and DuckDB. It writes eight CSVs in `reports/` and rebuilds the [Power BI project](powerbi). The tests reconstruct repeat purchases, all 288 cohort cells and financial totals from individual sales lines. The SQL files also passed Microsoft ScriptDom syntax checks. Live SQL Server execution was not tested here.
+All 14 scripts ran on SQL Server Express. The [customer report](01_datasets/csv-files/gold.report_customers.csv) has 6,343 buyers and ₹34,263,551 in net sales. The [product report](01_datasets/csv-files/gold.report_products.csv) has 24 products and ₹10,650,365 in contribution.
 
-### Use SQL Server
+### Optional dashboard
 
-Build the companion warehouse first. In this repository, run the following commands against the same dedicated database. They create the `insight` schema if needed and replace the analytics views in it.
-
-```powershell
-python -m pip install -r requirements-sqlserver.txt
-python analyze.py --server ".\SQLEXPRESS"
-python build_report.py
-```
-
-The default database is `RoastlineLab`. Use Windows authentication and Microsoft ODBC Driver 18. For a local development instance with a self-signed certificate, the optional flag is `--trust-local-cert`. Open [the question pack](sql/04_questions.sql) in SSMS to explore the results, then run the [sample checks](sql/05_verify.sql).
-
-### Open the dashboard
-
-Download or clone the **whole repository**. Open `powerbi/Roastline.pbip` in a Power BI Desktop version with project support, then select **Refresh**. The model includes aggregated data as Power Query tables and needs no external credentials. [Report notes](docs/metrics.md#power-bi) explain the two pages, filter scope and validation performed.
+Extract [Roastline Power BI.zip](02_docs/Roastline%20Power%20BI.zip), open `Roastline.pbip` in Power BI Desktop with project support and select Refresh. The two pages use an embedded aggregate snapshot of the same data, independent of the SQL connection. The report definitions and model were checked programmatically. Desktop rendering remains unverified.

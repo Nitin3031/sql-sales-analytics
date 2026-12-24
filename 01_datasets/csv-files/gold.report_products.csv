@@ -1,0 +1,25 @@
+sku,item,family,units,returned,sales,contribution,margin_pct,family_rank,action_group
+1,Coorg medium roast,Beans,4749,150,2323053,783626,33.73,6,Core range
+2,Araku light roast,Beans,4818,133,2721366,904559,33.24,2,Core range
+3,Chikmagalur dark roast,Beans,4661,125,2073973,798488,38.50,5,Core range
+4,Monsoon espresso,Beans,4782,131,2821606,835132,29.60,4,Core range
+5,House decaf,Beans,4899,126,3483051,873655,25.08,3,Core range
+6,Estate sampler,Beans,4749,119,3976516,1172676,29.49,1,Core range
+7,South blend,Ground,3415,96,991776,349473,35.24,5,Core range
+8,Classic filter,Ground,3465,121,907577,346797,38.21,6,Core range
+9,French press blend,Ground,3477,103,1336749,526402,39.38,2,Core range
+10,Chicory blend,Ground,3420,82,825964,368649,44.63,4,Core range
+11,Cold brew pack,Ground,3528,94,1471494,550904,37.44,1,Core range
+12,Drip bags,Ground,3568,119,1256206,404664,32.21,3,Core range
+13,Steel filter,Brewers,708,55,518773,90516,17.45,6,Low margin
+14,Glass pour over,Brewers,713,52,861133,154336,17.92,5,Low margin
+15,Moka pot,Brewers,655,63,1376379,194360,14.12,3,Low margin
+16,Travel press,Brewers,732,46,1275172,325619,25.54,1,Core range
+17,Ceramic dripper,Brewers,693,58,763245,156597,20.52,4,Low margin
+18,Hand grinder,Brewers,737,50,1854687,214702,11.58,2,Low margin
+19,Filter papers,Accessories,1453,46,288937,140046,48.47,5,Core range
+20,Steel scoop,Accessories,1393,52,300348,162054,53.96,4,Core range
+21,Cleaning brush,Accessories,1383,56,223020,114259,51.23,6,Core range
+22,Travel mug,Accessories,1340,37,1205839,506936,42.04,1,Core range
+23,Dosing cup,Accessories,1423,45,500383,253418,50.64,3,Core range
+24,Storage jar,Accessories,1483,37,906304,422497,46.62,2,Core range
