@@ -1,0 +1,8 @@
+__pycache__/
+*.duckdb*
+.venv/
+.env
+**/.pbi/
+*.pbix
+*.log
+out/

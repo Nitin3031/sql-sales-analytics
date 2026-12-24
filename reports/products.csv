@@ -1,0 +1,25 @@
+family,sku,item,units,returned,sales,contribution,margin_pct,family_rank
+Accessories,22,Travel mug,1340,37,1205839,506936,42.0401,1
+Accessories,24,Storage jar,1483,37,906304,422497,46.6176,2
+Accessories,23,Dosing cup,1423,45,500383,253418,50.6448,3
+Accessories,20,Steel scoop,1393,52,300348,162054,53.9554,4
+Accessories,19,Filter papers,1453,46,288937,140046,48.4694,5
+Accessories,21,Cleaning brush,1383,56,223020,114259,51.2326,6
+Beans,6,Estate sampler,4749,119,3976516,1172676,29.49,1
+Beans,2,Araku light roast,4818,133,2721366,904559,33.2392,2
+Beans,5,House decaf,4899,126,3483051,873655,25.083,3
+Beans,4,Monsoon espresso,4782,131,2821606,835132,29.5978,4
+Beans,3,Chikmagalur dark roast,4661,125,2073973,798488,38.5004,5
+Beans,1,Coorg medium roast,4749,150,2323053,783626,33.7326,6
+Brewers,16,Travel press,732,46,1275172,325619,25.5353,1
+Brewers,18,Hand grinder,737,50,1854687,214702,11.5762,2
+Brewers,15,Moka pot,655,63,1376379,194360,14.1211,3
+Brewers,17,Ceramic dripper,693,58,763245,156597,20.5173,4
+Brewers,14,Glass pour over,713,52,861133,154336,17.9224,5
+Brewers,13,Steel filter,708,55,518773,90516,17.4481,6
+Ground,11,Cold brew pack,3528,94,1471494,550904,37.4384,1
+Ground,9,French press blend,3477,103,1336749,526402,39.3793,2
+Ground,12,Drip bags,3568,119,1256206,404664,32.2132,3
+Ground,10,Chicory blend,3420,82,825964,368649,44.6326,4
+Ground,7,South blend,3415,96,991776,349473,35.2371,5
+Ground,8,Classic filter,3465,121,907577,346797,38.2113,6

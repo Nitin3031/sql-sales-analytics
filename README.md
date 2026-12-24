@@ -1,77 +1,79 @@
-# Retail sales analysis in SQL Server
+# Roastline · Channel margins and customer retention
 
-**Do most accessory sales happen alongside a bike purchase?** Across 27,659 retail orders, the answer is no. Orders without a bike generated **61.1% of accessory revenue**. Looking only at accessories sold with bikes would miss most of this category’s sales.
+**Would you move more sales to a marketplace?** In this simulation, Marketplace processed 835 more orders than Store but generated ₹2.58 million less contribution. A marketplace order left ₹230 after fees and product costs, compared with ₹686 in Store.
 
-![Accessory sales split between 10,961 orders without a bike and 7,247 orders with a bike](02_docs/accessory-orders.png)
+![Contribution per order is 686 rupees in Store, 642 on the Web and 230 on Marketplace](docs/economics.png)
 
-[Query roadmap](02_docs/Project%20Roadmap.png) &nbsp; / &nbsp; [Analysis notes](02_docs/Project_Notes_Sketches.pdf) &nbsp; / &nbsp; [Setup guide](00_setup/SETUP%20GUIDE%20-%20read%20me%20first.pdf) &nbsp; / &nbsp; [Companion warehouse](https://github.com/Nitin3031/sql-data-warehouse)
+Roastline is a fictional Indian coffee retailer. This project uses [39,185 sales lines](data/sales.csv) from the [incremental warehouse](https://github.com/Nitin3031/sql-data-warehouse) to study 20,595 orders across six cities in 2024 and 2025. Amounts are in Indian rupees. The simulation makes the assumptions reproducible and the results specific to this example.
 
-## How to reproduce the order split
+[Power BI project](powerbi/Roastline.pbip) · [SQL questions](sql/04_questions.sql) · [Eight report exports](reports) · [Metric definitions](docs/metrics.md)
 
-A bike and a helmet sit on separate lines of the same order. Filtering to accessories before grouping would hide the bike. This query checks every line for a bike, sums only the accessory lines, then counts each qualifying order once.
+## What explains the gap?
+
+| Measure | Store | Marketplace | Effect on Store's advantage |
+| --- | ---: | ---: | ---: |
+| Net sales after discounts and refunds | 10,614,327 | 10,524,636 | +89,691 |
+| Product costs | 6,341,771 | 7,149,220 | +807,449 |
+| Channel fees | 109,800 | 1,788,465 | +1,678,665 |
+| **Contribution** | **4,162,756** | **1,586,951** | **+2,575,805** |
+
+Fees account for **65.2% of the contribution gap**. Marketplace also had a higher unit return rate, 5.36% versus 2.18%. Refunds already reduce net sales. Deducting them again would overstate the gap.
+
+Before moving volume, compare the same products at similar discounts and test a lower fee. Delivery and customer acquisition costs are missing. The analysis cannot establish which channel generates the highest final profit.
 
 ```sql
-WITH baskets AS (
-    SELECT f.order_number,
-           MAX(CASE WHEN p.category = 'Bikes' THEN 1 ELSE 0 END) AS has_bike,
-           SUM(CASE WHEN p.category = 'Accessories'
-                    THEN f.sales_amount ELSE 0 END) AS accessory_sales,
-           SUM(CASE WHEN p.category = 'Accessories'
-                    THEN f.quantity ELSE 0 END) AS accessory_units
-    FROM gold.fact_sales AS f
-    JOIN gold.dim_products AS p ON p.product_key = f.product_key
-    GROUP BY f.order_number
-)
-SELECT has_bike, COUNT(*) AS orders, SUM(accessory_units) AS units,
-       SUM(accessory_sales) AS revenue,
-       ROUND(100.0 * SUM(accessory_sales)
-             / NULLIF(SUM(SUM(accessory_sales)) OVER (), 0), 1) AS revenue_pct
-FROM baskets
-WHERE accessory_units > 0
-GROUP BY has_bike
-ORDER BY has_bike;
+SELECT channel, orders, sales, fee, contribution,
+       ROUND(contribution_per_order, 2) AS per_order,
+       ROUND(margin_pct, 1) AS margin_pct
+FROM insight.channels
+ORDER BY contribution_per_order DESC;
 ```
 
-| Bike in the order | Orders | Accessory units | Accessory revenue | Share |
-| --- | ---: | ---: | ---: | ---: |
-| No | 10,961 | 22,597 | 428,077 | 61.1% |
-| Yes | 7,247 | 13,515 | 272,185 | 38.9% |
-| **Total** | **18,208** | **36,112** | **700,262** | **100%** |
+## How often did buyers come back?
 
-The other useful measure is the proportion of bike orders that also include an accessory. That is **47.7%** (7,247 of 15,205 bike orders). I would track this rate separately from accessory sales on orders without bikes. These figures describe the same purchase and cannot tell us whether a customer bought a bike earlier.
+Of 6,343 customers with a paid purchase, **5,631 had a full 90 days of follow-up** by 31 December 2025. Of those, 3,626 made another paid purchase within 90 days, a **64.4% repeat rate**. Dividing all observed repeats by all buyers would give 62.6% because the latest arrivals had less time to return.
 
-## Units and revenue tell different stories
+| First paid channel | Eligible buyers | Repeated within 90 days | Repeat rate |
+| --- | ---: | ---: | ---: |
+| Store | 1,603 | 1,058 | 66.0% |
+| Web | 2,130 | 1,363 | 64.0% |
+| Marketplace | 1,898 | 1,205 | 63.5% |
 
-![Category comparison showing that accessories lead on units and bikes lead on revenue](02_docs/category-mix.png)
+The second purchase can occur on any channel. The [SQL](sql/02_loyalty.sql) groups lines into orders before using `LEAD()` to locate the next visit. Two different products in one basket count as one visit.
 
-Accessories account for **59.77% of units** but only **2.39% of sales revenue**. Bikes account for **96.46% of revenue**. A stock replenishment review needs unit counts alongside the [revenue breakdown](03_scripts/10_part_to_whole_analysis.sql). Revenue alone cannot establish which category is most profitable.
+![2025 cohorts by first paid month, with unobservable months left blank](docs/retention.png)
 
-## Which customers account for the most sales?
+The chart measures activity in a specific calendar month. Across both years, 866 of 4,059 eligible buyers returned in month six, or **21.3%**. A buyer can miss month five and still be active in month six.
 
-![New, Regular and VIP buyers compared by share of customers and sales](02_docs/customer-mix.png)
+## Which buyers would be worth contacting?
 
-The [customer view](03_scripts/12_report_customers.sql) reports 1,653 VIP buyers out of 18,482 customers. They generated 10,760,470 of the 29,351,258 in dated sales. A one-time buyer stays in the New segment even if the purchase was years ago. Use recency to distinguish recent customers from inactive ones.
+The [RFM report](reports/segments.csv) identifies **874 previously valuable buyers** who had not ordered for more than 90 days. They account for ₹7.19 million of historical sales. A sensible experiment would randomly hold out part of this group and compare 30-day contribution per assigned buyer after subtracting offer costs. Past spending alone does not establish how much a campaign could recover.
 
-The [product view](03_scripts/13_report_products.sql) has 130 rows for products with dated sales. The catalog has 295 entries. Start a zero-sales analysis from the full product list so the other 165 remain visible.
+## Reproduce the analysis
 
-### Why two revenue totals appear
+From this repository's root, use Python 3.12 in a virtual environment.
 
-| Scope | Sales lines | Revenue in source units |
-| --- | ---: | ---: |
-| All sales, including the order split above | 60,398 | 29,356,250 |
-| Missing an order date | 19 | 4,992 |
-| Included in customer and product reports | 60,379 | 29,351,258 |
+```sh
+python -m pip install -r requirements.txt
+python analyze.py
+python test_reports.py -v
+python build_report.py
+```
 
-The first recorded order date is December 29, 2010 and the last is January 28, 2014. Use 2011–2013 for full-year comparisons. For products that skip a year, `LAG()` returns the previous observed year.
+The default path uses the included CSV and DuckDB. It writes eight CSVs in `reports/` and rebuilds the [Power BI project](powerbi). The tests reconstruct repeat purchases, all 288 cohort cells and financial totals from individual sales lines. The SQL files also passed Microsoft ScriptDom syntax checks. Live SQL Server execution was not tested here.
 
-## Run the analysis
+### Use SQL Server
 
-Use SQL Server 2022 or later for `DATETRUNC`. The [setup guide](00_setup/SETUP%20GUIDE%20-%20read%20me%20first.pdf) covers both routes. For Docker, change the sample password and restrict the port to localhost before starting the container.
+Build the companion warehouse first. In this repository, run the following commands against the same dedicated database. They create the `insight` schema if needed and replace the analytics views in it.
 
-1. Restore the [database backup](01_datasets/DataWarehouseAnalytics.bak) on a clean instance, **or** import the three [Gold CSVs](01_datasets/csv-files) with [script 00](03_scripts/00_init_database.sql). **Script 00 drops and recreates `DataWarehouseAnalytics`.** Skip it after a restore.
-2. Select `DataWarehouseAnalytics`. Run the numbered files in [03_scripts](03_scripts) in order. Start with [database exploration](03_scripts/01_database_exploration.sql), inspect [rankings](03_scripts/06_ranking_analysis.sql), then review [trends](03_scripts/07_change_over_time_analysis.sql), [running totals](03_scripts/08_cumulative_analysis.sql) and [product comparisons](03_scripts/09_performance_analysis.sql).
-3. Check the [segmentation rules](03_scripts/11_data_segmentation.sql) and run scripts 12 and 13 to create the report views. The [printable roadmap](02_docs/Project%20Roadmap.pdf) lists each query and its purpose.
+```powershell
+python -m pip install -r requirements-sqlserver.txt
+python analyze.py --server ".\SQLEXPRESS"
+python build_report.py
+```
 
-The [earlier order-mix study](https://github.com/Nitin3031/sql-sales-analytics/tree/portfolio-v1) examines changes in average order value with a separate date-recovery rule.
+The default database is `RoastlineLab`. Use Windows authentication and Microsoft ODBC Driver 18. For a local development instance with a self-signed certificate, the optional flag is `--trust-local-cert`. Open [the question pack](sql/04_questions.sql) in SSMS to explore the results, then run the [sample checks](sql/05_verify.sql).
 
-[MIT license](LICENSE)
+### Open the dashboard
+
+Download or clone the **whole repository**. Open `powerbi/Roastline.pbip` in a Power BI Desktop version with project support, then select **Refresh**. The model includes aggregated data as Power Query tables and needs no external credentials. [Report notes](docs/metrics.md#power-bi) explain the two pages, filter scope and validation performed.
