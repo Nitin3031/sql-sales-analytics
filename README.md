@@ -16,25 +16,11 @@ Web led on net sales at **₹13.12 million**. Store led on contribution per orde
 
 ![Channel economics with net sales, contribution per order, monthly trends, fees, refunds and return rates](02_docs/channel-economics-hd.png)
 
-<details>
-<summary>Power BI Desktop screenshot of Channel economics</summary>
-
-![Desktop screenshot showing the Channel economics tab with both filters cleared and 20,595 orders](02_docs/channel-economics.png)
-
-</details>
-
 ### 2. Customer retention
 
 Select **Store** in the first purchase chart to see that 1,058 of 1,603 eligible buyers returned within 90 days. The monthly activity chart covers all channels. Select **At risk** in the sales per buyer chart to see the 874 buyers who accounted for **21.0% of net sales**.
 
 ![Customer retention with 64.4% of eligible buyers returning within 90 days, monthly activity and five customer segments](02_docs/customer-retention-hd.png)
-
-<details>
-<summary>Power BI Desktop screenshot of Customer retention</summary>
-
-![Desktop screenshot showing the Customer retention tab with all five buyer segments](02_docs/customer-retention.png)
-
-</details>
 
 To edit the project files, extract [Roastline Power BI.zip](02_docs/Roastline%20Power%20BI.zip), open `Roastline.pbip` and select **Refresh**. Power Query loads a fixed snapshot of the SQL summaries. Running the SQL scripts again does not change that snapshot.
 
