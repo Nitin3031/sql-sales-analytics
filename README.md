@@ -1,12 +1,42 @@
 # Roastline · Channel margins and customer retention
 
-**Would you move more sales to a marketplace?** In this simulation, Marketplace processed 835 more orders than Store but generated ₹2.58 million less contribution. A marketplace order left ₹230 after fees and product costs, compared with ₹686 in Store.
+**SQL Server and Power BI** · [Download the dashboard (.pbix)](https://github.com/Nitin3031/sql-sales-analytics/raw/refs/heads/main/02_docs/Roastline.pbix) · [View both pages as a PDF](02_docs/Roastline.pdf) · [SQL scripts](03_scripts)
 
-![Contribution per order is 686 rupees in Store, 642 on the Web and 230 on Marketplace](02_docs/economics.png)
+**Would you move more sales to a marketplace?** Marketplace processed 835 more orders than Store but generated ₹2.58 million less contribution. A marketplace order left ₹230 after fees and product costs, compared with ₹686 in Store.
 
-Roastline is a fictional Indian coffee retailer. This project uses [39,185 sales lines](01_datasets/csv-files/gold.fact_sales.csv) from the [incremental warehouse](https://github.com/Nitin3031/sql-data-warehouse) to study 20,595 orders across six cities in 2024 and 2025. Amounts are in Indian rupees. The simulation makes the assumptions reproducible and the results specific to this example.
+Roastline is a fictional Indian coffee retailer. I used SQL Server to analyze [39,185 sales lines](01_datasets/csv-files/gold.fact_sales.csv) from the [incremental warehouse](https://github.com/Nitin3031/sql-data-warehouse) and built a two-page Power BI dashboard covering 20,595 simulated orders across six cities in 2024 and 2025. All amounts are in Indian rupees.
 
-[Query roadmap](02_docs/Project%20Roadmap.png) · [Analysis notes](02_docs/Project_Notes_Sketches.pdf) · [SQL scripts](03_scripts) · [Optional Power BI project](02_docs/Roastline%20Power%20BI.zip)
+## Power BI dashboard
+
+Open [Roastline.pbix](02_docs/Roastline.pbix) in Power BI Desktop. The file includes the data, so you can explore both pages without connecting to SQL Server. I checked the filters and totals in Desktop against the SQL results.
+
+### 1. Channel economics
+
+Web led on net sales at **₹13.12 million**. Store led on contribution per order at **₹686**. Use the year and city filters to compare the channels in a smaller market. Selecting **2024** and **Pune** shows 672 orders and ₹1,160,636 in net sales.
+
+![Channel economics with net sales, contribution per order, monthly trends, fees, refunds and return rates](02_docs/channel-economics-hd.png)
+
+<details>
+<summary>Power BI Desktop screenshot of Channel economics</summary>
+
+![Desktop screenshot showing the Channel economics tab with both filters cleared and 20,595 orders](02_docs/channel-economics.png)
+
+</details>
+
+### 2. Customer retention
+
+Select **Store** in the first purchase chart to see that 1,058 of 1,603 eligible buyers returned within 90 days. The monthly activity chart covers all channels. Select **At risk** in the sales per buyer chart to see the 874 buyers who accounted for **21.0% of net sales**.
+
+![Customer retention with 64.4% of eligible buyers returning within 90 days, monthly activity and five customer segments](02_docs/customer-retention-hd.png)
+
+<details>
+<summary>Power BI Desktop screenshot of Customer retention</summary>
+
+![Desktop screenshot showing the Customer retention tab with all five buyer segments](02_docs/customer-retention.png)
+
+</details>
+
+To edit the project files, extract [Roastline Power BI.zip](02_docs/Roastline%20Power%20BI.zip), open `Roastline.pbip` and select **Refresh**. Power Query loads a fixed snapshot of the SQL summaries. Running the SQL scripts again does not change that snapshot.
 
 ## What explains the gap?
 
@@ -17,7 +47,7 @@ Roastline is a fictional Indian coffee retailer. This project uses [39,185 sales
 | Channel fees | 109,800 | 1,788,465 | +1,678,665 |
 | **Contribution** | **4,162,756** | **1,586,951** | **+2,575,805** |
 
-Fees account for **65.2% of the contribution gap**. Marketplace also had a higher unit return rate, 5.36% versus 2.18%. Refunds already reduce net sales. Deducting them again would overstate the gap.
+Fees account for **65.2% of the [contribution gap](02_docs/economics.png)**. Marketplace also had a higher unit return rate, 5.36% versus 2.18%. Refunds already reduce net sales. Deducting them again would overstate the gap.
 
 Before moving volume, compare the same products at similar discounts and test a lower fee. Delivery and customer acquisition costs are missing. The analysis cannot establish which channel generates the highest final profit.
 
@@ -51,6 +81,8 @@ The [RFM report](03_scripts/11_data_segmentation.sql) identifies **874 previousl
 
 ## Reproduce the analysis in SQL Server
 
+[Query roadmap](02_docs/Project%20Roadmap.png) · [Analysis notes](02_docs/Project_Notes_Sketches.pdf) · [SQL scripts](03_scripts)
+
 1. Extract the repository and open the [setup guide](00_setup/SETUP%20GUIDE%20-%20read%20me%20first.pdf). Use SQL Server 2019 or newer with an editor that recognizes `GO`. The warehouse project does not need to be installed.
 2. In [00_init_database.sql](03_scripts/00_init_database.sql), set `@root` to the server-side [csv-files folder](01_datasets/csv-files). The SQL login needs bulk import access. The optional Docker setup mounts this folder at `/input/csv-files`.
 3. Run script 00 once on a fresh instance or in an empty `RoastlineAnalytics` database. It reads the Gold customer, product and sales CSVs. Bronze and Silver exports are included for tracing individual values.
@@ -74,7 +106,3 @@ FROM gold.report_products;
 ```
 
 All 14 scripts ran on SQL Server Express. The [customer report](01_datasets/csv-files/gold.report_customers.csv) has 6,343 buyers and ₹34,263,551 in net sales. The [product report](01_datasets/csv-files/gold.report_products.csv) has 24 products and ₹10,650,365 in contribution.
-
-### Optional dashboard
-
-Extract [Roastline Power BI.zip](02_docs/Roastline%20Power%20BI.zip), open `Roastline.pbip` in Power BI Desktop with project support and select Refresh. The two pages use an embedded aggregate snapshot of the same data, independent of the SQL connection. The report definitions and model were checked programmatically. Desktop rendering remains unverified.
