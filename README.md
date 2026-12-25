@@ -55,7 +55,7 @@ Of 6,343 customers with a paid purchase, **5,631 had a full 90 days of follow-up
 | Web | 2,130 | 1,363 | 64.0% |
 | Marketplace | 1,898 | 1,205 | 63.5% |
 
-The second purchase can occur on any channel. The [SQL](03_scripts/09_performance_analysis.sql) groups lines into orders before using `LEAD()` to locate the next visit. Two different products in one basket count as one visit.
+[Script 00](03_scripts/00_init_database.sql#L65-L78) groups sales lines into orders, filters out fully refunded orders and uses `LEAD()` to find each buyer’s next paid purchase. Two products in one basket count as one visit. [Script 09](03_scripts/09_repeat_and_cohorts.sql) uses those visits to calculate 90-day repeat rates and monthly cohort retention. A buyer can return through any channel.
 
 ![2025 cohorts by first paid month, with unobservable months left blank](02_docs/retention.png)
 
@@ -79,7 +79,7 @@ The [RFM report](03_scripts/11_data_segmentation.sql) identifies **874 previousl
 | [01](03_scripts/01_database_exploration.sql) · [02](03_scripts/02_dimensions_exploration.sql) · [03](03_scripts/03_date_range_exploration.sql) · [04](03_scripts/04_measures_exploration.sql) | Which tables, dates, dimensions and measures are available? |
 | [05](03_scripts/05_magnitude_analysis.sql) · [06](03_scripts/06_ranking_analysis.sql) | How do channels and products compare? |
 | [07](03_scripts/07_change_over_time_analysis.sql) · [08](03_scripts/08_cumulative_analysis.sql) | How did sales change by month, year and running total? |
-| [09](03_scripts/09_performance_analysis.sql) · [10](03_scripts/10_part_to_whole_analysis.sql) · [11](03_scripts/11_data_segmentation.sql) | Which customers returned, what share did each category generate and how do RFM segments differ? |
+| [09](03_scripts/09_repeat_and_cohorts.sql) · [10](03_scripts/10_part_to_whole_analysis.sql) · [11](03_scripts/11_data_segmentation.sql) | Which customers returned, what share did each category generate and how do RFM segments differ? |
 | [12](03_scripts/12_report_customers.sql) · [13](03_scripts/13_report_products.sql) | How can analysts reuse the customer and product results? |
 
 ```sql
@@ -92,3 +92,7 @@ FROM gold.report_products;
 ```
 
 All 14 scripts ran on SQL Server Express. The [customer report](01_datasets/csv-files/gold.report_customers.csv) has 6,343 buyers and ₹34,263,551 in net sales. The [product report](01_datasets/csv-files/gold.report_products.csv) has 24 products and ₹10,650,365 in contribution.
+
+## Credits
+
+I learned the approach to exploratory and advanced SQL analysis from Baraa Khatib Salkini’s Udemy course and his [SQL Data Analytics project](https://github.com/DataWithBaraa/sql-data-analytics-project). I built the Roastline analysis with AI assistance for the SQL queries, Power BI dashboard and documentation.
